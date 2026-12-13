@@ -1,0 +1,13 @@
+{
+  "crop": "Cotton",
+  "crop_key": "cotton",
+  "classes": [
+    "bacterial_blight",
+    "curl_virus",
+    "fussarium_wilt",
+    "healthy"
+  ],
+  "num_classes": 4,
+  "final_accuracy": 99.36,
+  "checkpoint_file": "mobilenet_cotton.pth"
+}

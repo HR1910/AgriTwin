@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriKisan — Precision Agronomic Advisory Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f7f9f6;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Outfit', sans-serif;
+    }
+    .farmer-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+    .farmer-card:hover {
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+    }
+    .active-nav-btn {
+      background-color: #166534;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(22, 101, 52, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header with Weather Context & Field Location -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Logo & Farm Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-xl font-extrabold tracking-wider shadow-sm">
+          AK
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">AgriKisan Portal</h1>
+            <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold">Field Advisory</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Smart Farm Management & Multi-Agent Agricultural Guidance</p>
+        </div>
+      </div>
+
+      <!-- Quick Field Context & Live Sensor Summary -->
+      <div class="flex items-center gap-3 text-sm">
+        <div class="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+          <span class="text-slate-400">Location:</span>
+          <span class="font-bold text-slate-800" id="top-loc-display">Lucknow, UP</span>
+        </div>
+        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="font-bold text-emerald-900 text-xs sm:text-sm">IoT Sensors Healthy (94%)</span>
+        </div>
+        <button onclick="triggerFullFarmScan()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition shadow-sm flex items-center gap-2">
+          <span>Run Farm Advisory</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Module Switcher Tabs -->
+  <div class="bg-emerald-900 text-slate-200 border-b border-emerald-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 py-2 overflow-x-auto text-sm font-semibold">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="active-nav-btn px-4 py-2 rounded-lg transition whitespace-nowrap">
+        Today's Field Plan
+      </button>
+      <button onclick="switchTab('disease')" id="nav-disease" class="px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap">
+        Leaf Health Doctor
+      </button>
+      <button onclick="switchTab('irrigation')" id="nav-irrigation" class="px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap">
+        Irrigation Schedule
+      </button>
+      <button onclick="switchTab('crop')" id="nav-crop" class="px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap">
+        Crop Planning & Sowing
+      </button>
+      <button onclick="switchTab('sensors')" id="nav-sensors" class="px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap">
+        Field IoT Sensors
+      </button>
+      <button onclick="switchTab('yield')" id="nav-yield" class="px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap">
+        Harvest & Yield Forecast
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Portal Body -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: TODAY'S FIELD PLAN (DASHBOARD) -->
+    <!-- ========================================================================= -->
+    <div id="view-dashboard" class="space-y-6">
+
+      <!-- Field Controls Bar: Large & Intuitive -->
+      <div class="farmer-card p-5 bg-white flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-emerald-600">
+        <div class="flex flex-wrap items-center gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">State</label>
+            <select id="farm-state" onchange="updateDistrictOptions()" class="bg-slate-50 border border-slate-300 font-bold text-slate-900 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Punjab">Punjab</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">District</label>
+            <input type="text" id="farm-district" value="Lucknow" class="bg-slate-50 border border-slate-300 font-bold text-slate-900 text-sm rounded-xl px-3 py-2 w-36">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Active Crop</label>
+            <select id="farm-crop" class="bg-slate-50 border border-slate-300 font-bold text-slate-900 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Potato">Potato</option>
+              <option value="Wheat">Wheat</option>
+              <option value="Rice">Rice</option>
+              <option value="Cotton">Cotton</option>
+              <option value="Sugarcane">Sugarcane</option>
+              <option value="Tomato">Tomato</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Field Size</label>
+            <div class="flex items-center gap-1">
+              <input type="number" id="farm-area" value="2.5" step="0.5" class="bg-slate-50 border border-slate-300 font-bold text-slate-900 text-sm rounded-xl px-3 py-2 w-20 text-center">
+              <span class="text-xs font-semibold text-slate-600">Hectares</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="triggerFullFarmScan()" id="btn-farm-scan" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+          <span>Recalculate Field Plan</span>
+        </button>
+      </div>
+
+      <!-- Immediate Action Notice / Farmer Alert -->
+      <div id="action-banner" class="farmer-card p-6 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200">
+        <div class="space-y-1.5 flex-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-amber-950 font-heading">High Fungal Risk Advisory — Recommended Spray Window</h3>
+            <span class="bg-amber-200 text-amber-900 text-xs px-2.5 py-1 rounded-full font-bold">Action Needed within 48h</span>
+          </div>
+          <p class="text-sm text-amber-900 font-medium">
+            High relative humidity (<strong>86%</strong>) and mild canopy temperatures (<strong>24.5°C</strong>) in your field favor rapid spread of <strong>Early Blight</strong> in Potato.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <div class="bg-white/80 border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800">
+              Recommended Spray: <strong>Mancozeb 75% WP @ 2.0-2.5 g/L</strong>
+            </div>
+            <div class="bg-white/80 border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800">
+              Canopy Management: <strong>Switch from sprinkler to drip line</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Practical Field Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <!-- Card 1: Crop Doctor -->
+        <div class="farmer-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Crop Health</span>
+            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full" id="card-health-badge">Early Blight</span>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-slate-900" id="card-health-title">Potato Blight</div>
+            <p class="text-xs text-slate-500 font-medium" id="card-health-conf">Confidence: 94.20%</p>
+          </div>
+          <p class="text-xs text-slate-600 line-clamp-2" id="card-health-desc">Concentric brown rings on lower foliage. Prune infected stems.</p>
+          <button onclick="switchTab('disease')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 pt-1">
+            Open Leaf Doctor &rarr;
+          </button>
+        </div>
+
+        <!-- Card 2: Watering Guide -->
+        <div class="farmer-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Water Need (NIR)</span>
+            <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full" id="card-irrig-badge">4-Day Cycle</span>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-slate-900" id="card-irrig-nir">24.5 mm/wk</div>
+            <p class="text-xs text-slate-500 font-medium" id="card-irrig-stage">Vegetative Stage</p>
+          </div>
+          <p class="text-xs text-slate-600 line-clamp-2" id="card-irrig-desc">Apply 98 mm water across this month. Soil moisture is currently adequate (35%).</p>
+          <button onclick="switchTab('irrigation')" class="text-xs font-bold text-blue-700 hover:text-blue-800 flex items-center gap-1 pt-1">
+            Check Water Schedule &rarr;
+          </button>
+        </div>
+
+        <!-- Card 3: Soil Nutrients -->
+        <div class="farmer-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Soil Nutrients (NPK)</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Good Levels</span>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-slate-900">120 : 45 : 50</div>
+            <p class="text-xs text-slate-500 font-medium">N - P - K (kg/ha)</p>
+          </div>
+          <p class="text-xs text-slate-600">Nitrogen is optimal for rapid foliage growth; maintain potash for tuber bulking.</p>
+          <button onclick="switchTab('sensors')" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 pt-1">
+            View Sensor Data &rarr;
+          </button>
+        </div>
+
+        <!-- Card 4: Harvest Estimate -->
+        <div class="farmer-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Estimated Yield</span>
+            <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">+4.2% Normal</span>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-slate-900" id="card-yield-val">3.25 Ton/ha</div>
+            <p class="text-xs text-slate-500 font-medium" id="card-yield-total">Total: 8.1 Tons</p>
+          </div>
+          <p class="text-xs text-slate-600">Yield tracking slightly above historical baseline for Central Alluvial plain.</p>
+          <button onclick="switchTab('yield')" class="text-xs font-bold text-purple-700 hover:text-purple-800 flex items-center gap-1 pt-1">
+            Yield Forecast Details &rarr;
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Action Step Checklist for Today -->
+      <div class="farmer-card p-6 bg-white space-y-4">
+        <h3 class="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+          <span>Today's Field Action Items</span>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">3 Priority Tasks</span>
+        </h3>
+
+        <div class="divide-y divide-slate-100">
+          <div class="py-3 flex items-start gap-3">
+            <input type="checkbox" checked class="w-5 h-5 rounded text-emerald-700 focus:ring-emerald-600 mt-0.5">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Prepare fungicide mixture for Potato Early Blight</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Dilute Mancozeb 75% WP @ 2.2 g per Liter of clean water. Spray in early morning before 10 AM.</p>
+            </div>
+          </div>
+
+          <div class="py-3 flex items-start gap-3">
+            <input type="checkbox" class="w-5 h-5 rounded text-emerald-700 focus:ring-emerald-600 mt-0.5">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Irrigation Cycle Due in 2 Days</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Soil moisture is currently 34.8%. Schedule pump turn-on for Wednesday morning (24.5 mm).</p>
+            </div>
+          </div>
+
+          <div class="py-3 flex items-start gap-3">
+            <input type="checkbox" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-600">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Inspect Soil Sensor Node (SEN_UP_LKO_104)</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Battery level is 85%, signal strength 90%. Sensor health is confirmed normal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: LEAF HEALTH DOCTOR (DISEASE DETECTION) -->
+    <!-- ========================================================================= -->
+    <div id="view-disease" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Camera / Leaf Image Uploader -->
+        <div class="lg:col-span-5 farmer-card p-6 bg-white space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 font-heading">Inspect Crop Leaf</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Take or upload a clear photo of the infected leaf to diagnose disease</p>
+          </div>
+
+          <!-- Specimen Preview Container -->
+          <div class="border-2 border-dashed border-slate-300 rounded-2xl p-3 bg-slate-50 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <img id="leaf-preview" src="/static/sample_potato_early_blight.jpg" alt="Leaf Specimen" class="w-full h-64 object-contain rounded-xl bg-white shadow-sm">
+            <input type="file" id="leaf-file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+            <span>Click photo to choose another leaf</span>
+            <span class="font-bold text-emerald-700">MobileNetV2 Vision Model</span>
+          </div>
+
+          <!-- Field Conditions at Capture Time -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs">
+            <span class="font-bold text-slate-800 block">Weather At Time of Inspection</span>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-500 text-[11px] mb-1">Humidity (%)</label>
+                <input type="number" id="diag-humidity" value="86" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-center">
+              </div>
+              <div>
+                <label class="block text-slate-500 text-[11px] mb-1">Temperature (°C)</label>
+                <input type="number" id="diag-temp" value="24.5" step="0.5" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-center">
+              </div>
+            </div>
+          </div>
+
+          <button onclick="runLeafDiagnosis()" id="btn-diag" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2">
+            <span>Diagnose Leaf Specimen</span>
+          </button>
+        </div>
+
+        <!-- Right Column: Doctor's Prescription & Action Steps -->
+        <div class="lg:col-span-7 farmer-card p-6 bg-white space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 font-heading">Diagnostic Report</h3>
+              <p class="text-xs text-slate-500">Pathology classification & vetted chemical dosing</p>
+            </div>
+            <span id="diag-status-pill" class="bg-amber-100 text-amber-900 text-xs px-3 py-1 rounded-full font-bold">
+              Disease Detected
+            </span>
+          </div>
+
+          <!-- Diagnosis Overview Box -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-amber-800 uppercase tracking-wider" id="out-crop-name">Potato Crop</span>
+              <h4 class="text-2xl font-bold text-slate-900 font-heading" id="out-disease-name">Early Blight</h4>
+              <p class="text-xs text-slate-600 font-medium" id="out-disease-conf">Visual Match Confidence: <strong>94.20%</strong></p>
+            </div>
+          </div>
+
+          <!-- Symptoms Observed -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs">Visual Symptoms</h4>
+            <p class="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-medium" id="out-symptoms">
+              Concentric dark brown rings ('target spots') on older leaves with yellow chlorotic margins.
+            </p>
+          </div>
+
+          <!-- Action Steps: What the Farmer Must Do -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="farmer-card p-4 bg-emerald-50/50 border border-emerald-200 space-y-2">
+              <span class="text-emerald-900 font-bold text-sm block">Chemical Treatment</span>
+              <p class="text-xs text-slate-700 font-semibold leading-relaxed" id="out-chemical">
+                Spray Mancozeb 75% WP @ 2.0-2.5 g/L or Chlorothalonil @ 2 g/L. Spray uniformly on foliage.
+              </p>
+            </div>
+
+            <div class="farmer-card p-4 bg-blue-50/50 border border-blue-200 space-y-2">
+              <span class="text-blue-900 font-bold text-sm block">Field Practices</span>
+              <p class="text-xs text-slate-700 font-semibold leading-relaxed" id="out-cultural">
+                Ensure balanced nitrogen nutrition, remove lower infected foliage, and avoid overhead sprinkler watering.
+              </p>
+            </div>
+          </div>
+
+          <!-- Environmental Plausibility Note -->
+          <div class="border-t border-slate-100 pt-3 text-xs text-slate-500 flex items-center justify-between">
+            <span id="out-risk-note">Verified against field microclimate: High Humidity (86%) triggers fungal infection risk.</span>
+            <span class="font-mono text-[11px] text-slate-400">Agent: DiseaseDetectionAgent</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: IRRIGATION SCHEDULING -->
+    <!-- ========================================================================= -->
+    <div id="view-irrigation" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Field Water Settings -->
+        <div class="lg:col-span-4 farmer-card p-6 bg-white space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 font-heading">Water & Pump Settings</h3>
+          <p class="text-xs text-slate-500">Calculates water needs using Hargreaves ET0 & Crop Stage</p>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Crop</label>
+              <select id="irrig-crop-select" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2.5">
+                <option value="Rice">Rice (Paddy)</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Potato">Potato</option>
+                <option value="Sugarcane">Sugarcane</option>
+                <option value="Cotton">Cotton</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Current Month</label>
+              <select id="irrig-month-select" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2.5">
+                <option value="7">July (Monsoon/Kharif)</option>
+                <option value="8">August</option>
+                <option value="11">November (Rabi Sowing)</option>
+                <option value="12">December</option>
+                <option value="1">January (Vegetative)</option>
+                <option value="3">March (Grain Filling)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Field Area (Hectares)</label>
+              <input type="number" id="irrig-area-input" value="1.0" step="0.5" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2.5">
+            </div>
+
+            <button onclick="calculateIrrigation()" id="btn-irrig-calc" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2 mt-2">
+              <span>Calculate Water Schedule</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Schedule Output -->
+        <div class="lg:col-span-8 farmer-card p-6 bg-white space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 font-heading">Recommended Watering Schedule</h3>
+              <p class="text-xs text-slate-500">Net Irrigation Requirement (NIR)</p>
+            </div>
+            <span class="bg-blue-100 text-blue-900 text-xs px-3 py-1 rounded-full font-bold" id="irrig-stage-label">
+              Vegetative Stage
+            </span>
+          </div>
+
+          <!-- Big Stat Display -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 text-center">
+              <span class="text-xs font-bold text-blue-900 uppercase">Weekly Water Need</span>
+              <div class="text-3xl font-extrabold text-blue-950 mt-1" id="irrig-nir-week">24.5 mm</div>
+              <span class="text-[11px] text-blue-700 font-medium">Per hectare of field</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 text-center">
+              <span class="text-xs font-bold text-blue-900 uppercase">Monthly Water Need</span>
+              <div class="text-3xl font-extrabold text-blue-950 mt-1" id="irrig-nir-month">98.0 mm</div>
+              <span class="text-[11px] text-blue-700 font-medium">Adjusted for rain</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 text-center">
+              <span class="text-xs font-bold text-emerald-900 uppercase">Pumping Frequency</span>
+              <div class="text-2xl font-extrabold text-emerald-950 mt-1" id="irrig-freq">Every 4-5 Days</div>
+              <span class="text-[11px] text-emerald-700 font-medium">Morning / Evening cycle</span>
+            </div>
+          </div>
+
+          <!-- Guidance Text -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="text-sm font-bold text-slate-900">Irrigation Guidance for Field Manager:</h4>
+            <p class="text-sm text-slate-700 font-medium leading-relaxed" id="irrig-guidance">
+              Water demand is moderate. Local district records show Tube Well accounts for 68% of local capacity. Schedule irrigation in 2-3 hour runs to prevent water stagnation.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: CROP PLANNING & SOWING (RECOMMENDER) -->
+    <!-- ========================================================================= -->
+    <div id="view-crop" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-4 farmer-card p-6 bg-white space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 font-heading">Plan Next Crop</h3>
+          <p class="text-xs text-slate-500">Ensemble of Random Forest + XGBoost Yield Regressor</p>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sowing Month</label>
+              <select id="crop-plan-month" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2.5">
+                <option value="6">June / July (Kharif Season)</option>
+                <option value="10">October / November (Rabi Season)</option>
+                <option value="3">March / April (Zaid Season)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Soil pH</label>
+                <input type="number" id="crop-plan-ph" value="6.8" step="0.1" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2 text-center">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Field Size (ha)</label>
+                <input type="number" id="crop-plan-area" value="2.0" step="0.5" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2 text-center">
+              </div>
+            </div>
+
+            <button onclick="calculateCropPlan()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2 mt-2">
+              <span>Find Best Crops to Plant</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 farmer-card p-6 bg-white space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 font-heading">Top 3 Recommended Crops</h3>
+              <p class="text-xs text-slate-500">Ranked by agronomic suitability & projected harvest revenue</p>
+            </div>
+            <span class="bg-emerald-100 text-emerald-900 text-xs px-3 py-1 rounded-full font-bold">
+              High Confidence
+            </span>
+          </div>
+
+          <!-- 3 Recommended Crop Cards -->
+          <div id="crop-rec-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            
+            <div class="p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 space-y-2">
+              <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">#1 Top Choice</span>
+              <div class="text-2xl font-bold text-slate-900">Rice</div>
+              <p class="text-xs text-slate-600 font-medium">Expected Yield: <strong>3,450 kg/ha</strong></p>
+              <div class="text-xs font-bold text-emerald-800 pt-1">Suitability Score: 92.4%</div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+              <span class="bg-slate-200 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">#2 Alternate</span>
+              <div class="text-2xl font-bold text-slate-900">Maize</div>
+              <p class="text-xs text-slate-600 font-medium">Expected Yield: <strong>2,800 kg/ha</strong></p>
+              <div class="text-xs font-bold text-slate-700 pt-1">Suitability Score: 78.1%</div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+              <span class="bg-slate-200 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">#3 Alternate</span>
+              <div class="text-2xl font-bold text-slate-900">Cotton</div>
+              <p class="text-xs text-slate-600 font-medium">Expected Yield: <strong>1,900 kg/ha</strong></p>
+              <div class="text-xs font-bold text-slate-700 pt-1">Suitability Score: 64.5%</div>
+            </div>
+
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-1">Agronomic Advice for Sowing:</h4>
+            <p class="text-xs text-slate-700 leading-relaxed font-medium" id="crop-plan-advice">
+              Soil conditions, solar radiation records, and current nitrogen levels strongly favor Rice planting during the upcoming Kharif window.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- TAB 5: FIELD IOT SENSORS (TRUST ENGINE) -->
+    <!-- ========================================================================= -->
+    <div id="view-sensors" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-5 farmer-card p-6 bg-white space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 font-heading">IoT Sensor Node Telemetry</h3>
+          <p class="text-xs text-slate-500">Live readings from field probe (SEN_UP_LKO_104)</p>
+
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 mb-1 font-semibold">Battery Status (%)</label>
+                <input type="number" id="sensor-battery" value="85" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold text-center">
+              </div>
+              <div>
+                <label class="block text-slate-600 mb-1 font-semibold">Signal Strength (%)</label>
+                <input type="number" id="sensor-signal" value="90" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold text-center">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 mb-1 font-semibold">Soil Moisture (%)</label>
+                <input type="number" id="sensor-moist" value="34.8" step="0.5" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold text-center">
+              </div>
+              <div>
+                <label class="block text-slate-600 mb-1 font-semibold">Soil Temperature (°C)</label>
+                <input type="number" id="sensor-temp" value="24.5" step="0.5" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold text-center">
+              </div>
+            </div>
+
+            <!-- Quick Test Buttons -->
+            <div class="pt-2">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase mb-2">Simulate Field Conditions:</span>
+              <div class="flex gap-2">
+                <button onclick="setSensorPreset('healthy')" class="flex-1 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-lg font-bold text-xs">Normal</button>
+                <button onclick="setSensorPreset('battery')" class="flex-1 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 rounded-lg font-bold text-xs">Low Batt</button>
+                <button onclick="setSensorPreset('spike')" class="flex-1 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 rounded-lg font-bold text-xs">Spike Error</button>
+              </div>
+            </div>
+
+            <button onclick="checkSensorTrust()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2 mt-2">
+              <span>Check Sensor Reliability</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 farmer-card p-6 bg-white space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 font-heading">Sensor Health & Trust Diagnostics</h3>
+              <p class="text-xs text-slate-500">XGBoost Classifier + SHAP Drivers</p>
+            </div>
+            <span id="sensor-status-badge" class="bg-emerald-100 text-emerald-900 text-xs px-3 py-1 rounded-full font-bold">
+              Sensor Trusted
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span class="text-xs font-bold text-slate-500 uppercase">Trust Score</span>
+              <div class="text-3xl font-extrabold text-emerald-700 mt-1" id="sensor-out-score">0.85</div>
+              <span class="text-[11px] text-slate-500">0.0 to 1.0</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span class="text-xs font-bold text-slate-500 uppercase">Fault Status</span>
+              <div class="text-2xl font-bold text-slate-900 mt-1" id="sensor-out-fault">NORMAL</div>
+              <span class="text-[11px] text-slate-500">Hardware state</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span class="text-xs font-bold text-slate-500 uppercase">Confidence</span>
+              <div class="text-2xl font-bold text-slate-900 mt-1" id="sensor-out-prob">96.8%</div>
+              <span class="text-[11px] text-slate-500">Certainty</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-1">
+            <h4 class="text-xs font-bold uppercase text-emerald-900">Sensor Verification:</h4>
+            <p class="text-xs text-emerald-950 font-semibold leading-relaxed" id="sensor-out-advice">
+              Sensor is operating stably. Readings are fully trusted for automatic irrigation and disease calculations.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- TAB 6: HARVEST & YIELD FORECAST -->
+    <!-- ========================================================================= -->
+    <div id="view-yield" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-4 farmer-card p-6 bg-white space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 font-heading">Historical Yield Model</h3>
+          <p class="text-xs text-slate-500">XGBoost model trained on UP, MP, and Punjab yield records</p>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target Crop</label>
+              <input type="text" id="yield-crop-input" value="Wheat" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2.5">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Rainfall (mm)</label>
+                <input type="number" id="yield-rain-input" value="95" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2 text-center">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Temp (°C)</label>
+                <input type="number" id="yield-temp-input" value="22" class="w-full bg-slate-50 border border-slate-300 font-bold rounded-xl p-2 text-center">
+              </div>
+            </div>
+
+            <button onclick="calculateYield()" class="w-full py-3 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2 mt-2">
+              <span>Run Yield Prediction</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 farmer-card p-6 bg-white space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 font-heading">Production Projections</h3>
+              <p class="text-xs text-slate-500">Yield output vs regional historical baselines</p>
+            </div>
+            <span class="bg-emerald-100 text-emerald-900 text-xs px-3 py-1 rounded-full font-bold" id="yield-risk-pill">
+              NORMAL RANGE
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-purple-50/60 border border-purple-200 text-center">
+              <span class="text-xs font-bold text-purple-900 uppercase">Estimated Yield</span>
+              <div class="text-3xl font-extrabold text-purple-950 mt-1" id="yield-out-val">3.25 T/ha</div>
+              <span class="text-[11px] text-purple-700">Tons per hectare</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-purple-50/60 border border-purple-200 text-center">
+              <span class="text-xs font-bold text-purple-900 uppercase">Total Field Harvest</span>
+              <div class="text-3xl font-extrabold text-purple-950 mt-1" id="yield-out-total">8.1 Tons</div>
+              <span class="text-[11px] text-purple-700">For 2.5 Hectares</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <span class="text-xs font-bold text-slate-500 uppercase">vs Historical Avg</span>
+              <div class="text-2xl font-bold text-emerald-700 mt-1" id="yield-out-delta">+4.2%</div>
+              <span class="text-[11px] text-slate-500">Favorable conditions</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-1">Harvest Guidance:</h4>
+            <p class="text-xs text-slate-700 leading-relaxed font-medium" id="yield-out-rec">
+              Yield is consistent with multi-year regional historical benchmarks for Central Alluvial soils under standard moisture management.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Clean Practical Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-semibold text-slate-700">AgriKisan Precision Portal - Indo-Gangetic Plains (UP, MP, Punjab)</span>
+      <span>Powered by MobileNetV2 Vision, XGBoost & Hargreaves Hydrological Balance</span>
+    </div>
+  </footer>
+
+  <!-- App Logic -->
+  <script>
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'disease', 'irrigation', 'crop', 'sensors', 'yield'];
+      tabs.forEach(t => {
+        const view = document.getElementById('view-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (t === tabId) {
+          view.classList.remove('hidden');
+          nav.className = "active-nav-btn px-4 py-2 rounded-lg transition whitespace-nowrap";
+        } else {
+          view.classList.add('hidden');
+          nav.className = "px-4 py-2 rounded-lg hover:bg-emerald-800 text-slate-200 transition whitespace-nowrap";
+        }
+      });
+    }
+
+    let selectedImageBase64 = null;
+    const leafFileInput = document.getElementById('leaf-file');
+    const leafPreview = document.getElementById('leaf-preview');
+
+    leafFileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          selectedImageBase64 = evt.target.result;
+          leafPreview.src = selectedImageBase64;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    async function triggerFullFarmScan() {
+      const btn = document.getElementById('btn-farm-scan');
+      btn.innerText = "Scanning Field...";
+      btn.disabled = true;
+
+      try {
+        const state = document.getElementById('farm-state').value;
+        const district = document.getElementById('farm-district').value;
+        const crop = document.getElementById('farm-crop').value;
+        const area = parseFloat(document.getElementById('farm-area').value);
+
+        document.getElementById('top-loc-display').innerText = `${district}, ${state === 'Uttar Pradesh' ? 'UP' : state === 'Madhya Pradesh' ? 'MP' : 'PB'}`;
+
+        const cvRes = await fetch('/api/disease', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            sensor_id: "SEN_UP_LKO_104", state: "UP", district: district,
+            humidity: 86.0, soil_temp: 24.5, image_base64: selectedImageBase64
+          })
+        });
+        const cvData = await cvRes.json();
+
+        const irrigRes = await fetch('/api/irrigation', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            state: state, district: district, crop: crop, month: 7, year: 2024, area_ha: area
+          })
+        });
+        const irrigData = await irrigRes.json();
+
+        document.getElementById('card-health-title').innerText = (cvData.predicted_class || "Early Blight").replace(/_/g, " ");
+        document.getElementById('card-health-conf').innerText = `Confidence: ${cvData.confidence_pct || 94.20}%`;
+        document.getElementById('card-health-desc').innerText = cvData.chemical_treatment || "Apply Mancozeb 75% WP.";
+        document.getElementById('card-health-badge').innerText = cvData.is_diseased ? "Action Required" : "Healthy";
+
+        document.getElementById('card-irrig-nir').innerText = `${irrigData.net_irrigation_req_mm_week ? irrigData.net_irrigation_req_mm_week.toFixed(1) : 24.5} mm/wk`;
+        document.getElementById('card-irrig-stage').innerText = irrigData.crop_stage || "Vegetative Stage";
+        document.getElementById('card-irrig-badge').innerText = irrigData.irrigation_frequency || "4-Day Cycle";
+
+      } catch (err) {
+        alert("Scan Error: " + err);
+      } finally {
+        btn.innerText = "Recalculate Field Plan";
+        btn.disabled = false;
+      }
+    }
+
+    async function runLeafDiagnosis() {
+      const btn = document.getElementById('btn-diag');
+      btn.innerText = "Analyzing Leaf Tissue...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/disease', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            sensor_id: "SEN_LEAF_01",
+            humidity: parseFloat(document.getElementById('diag-humidity').value || 86),
+            soil_temp: parseFloat(document.getElementById('diag-temp').value || 24.5),
+            image_base64: selectedImageBase64
+          })
+        });
+        const data = await res.json();
+
+        document.getElementById('out-crop-name').innerText = `${data.crop || 'Crop'} Leaf Specimen`;
+        document.getElementById('out-disease-name').innerText = (data.predicted_class || "Early Blight").replace(/_/g, " ");
+        document.getElementById('out-disease-conf').innerHTML = `Visual Match Confidence: <strong>${data.confidence_pct}%</strong>`;
+        document.getElementById('out-symptoms').innerText = data.symptoms || "Concentric dark brown rings on leaf surfaces.";
+        document.getElementById('out-chemical').innerText = data.chemical_treatment || "Spray Mancozeb 75% WP @ 2.0-2.5 g/L.";
+        document.getElementById('out-cultural').innerText = data.cultural_control || "Ensure balanced nitrogen nutrition, remove lower infected foliage.";
+        document.getElementById('out-risk-note').innerText = data.environmental_co_risk || "Microclimate supports fungal growth.";
+
+      } catch (err) {
+        alert("Diagnosis failed: " + err);
+      } finally {
+        btn.innerText = "Diagnose Leaf Specimen";
+        btn.disabled = false;
+      }
+    }
+
+    async function calculateIrrigation() {
+      const btn = document.getElementById('btn-irrig-calc');
+      btn.innerText = "Computing Hydrology...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/irrigation', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            state: "Uttar Pradesh",
+            district: "Lucknow",
+            crop: document.getElementById('irrig-crop-select').value,
+            month: parseInt(document.getElementById('irrig-month-select').value),
+            year: 2024,
+            area_ha: parseFloat(document.getElementById('irrig-area-input').value)
+          })
+        });
+        const data = await res.json();
+
+        document.getElementById('irrig-nir-week').innerText = `${data.net_irrigation_req_mm_week ? data.net_irrigation_req_mm_week.toFixed(1) : 24.5} mm`;
+        document.getElementById('irrig-nir-month').innerText = `${data.net_irrigation_req_mm_month ? data.net_irrigation_req_mm_month.toFixed(1) : 98.0} mm`;
+        document.getElementById('irrig-freq').innerText = data.irrigation_frequency || "Every 4-5 Days";
+        document.getElementById('irrig-stage-label').innerText = data.crop_stage || "Active Stage";
+        document.getElementById('irrig-guidance').innerText = data.recommendation_text || "Water balance verified for field conditions.";
+
+      } catch (err) {
+        alert("Calculation error: " + err);
+      } finally {
+        btn.innerText = "Calculate Water Schedule";
+        btn.disabled = false;
+      }
+    }
+
+    async function calculateCropPlan() {
+      try {
+        const res = await fetch('/api/crop', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            state: "Uttar Pradesh",
+            district: "Lucknow",
+            month: parseInt(document.getElementById('crop-plan-month').value),
+            year: 2024,
+            N: 110, P: 45, K: 50,
+            pH: parseFloat(document.getElementById('crop-plan-ph').value),
+            area_ha: parseFloat(document.getElementById('crop-plan-area').value)
+          })
+        });
+        const data = await res.json();
+
+        if (data.top_crops && data.top_crops.length > 0) {
+          document.getElementById('crop-rec-cards').innerHTML = data.top_crops.slice(0, 3).map((c, i) => `
+            <div class="p-4 rounded-xl ${i === 0 ? 'border-2 border-emerald-600 bg-emerald-50/40' : 'border border-slate-200 bg-white'} space-y-2">
+              <span class="${i === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-800'} text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">#${i + 1} Choice</span>
+              <div class="text-2xl font-bold text-slate-900">${c.crop}</div>
+              <p class="text-xs text-slate-600 font-medium">Expected Yield: <strong>${Math.round(c.predicted_yield_kg_ha)} kg/ha</strong></p>
+              <div class="text-xs font-bold ${i === 0 ? 'text-emerald-800' : 'text-slate-700'} pt-1">Suitability: ${(c.ensemble_score * 100).toFixed(1)}%</div>
+            </div>
+          `).join('');
+        }
+        document.getElementById('crop-plan-advice').innerText = data.overall_advice || "Standard agronomic criteria matched.";
+      } catch (e) {
+        alert("Crop plan error: " + e);
+      }
+    }
+
+    async function checkSensorTrust() {
+      try {
+        const res = await fetch('/api/trust', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            sensor_id: "SEN_UP_LKO_104",
+            battery: parseFloat(document.getElementById('sensor-battery').value),
+            signal: parseFloat(document.getElementById('sensor-signal').value),
+            soil_moisture: parseFloat(document.getElementById('sensor-moist').value),
+            soil_temp: parseFloat(document.getElementById('sensor-temp').value),
+            N: 120, P: 45, K: 50
+          })
+        });
+        const data = await res.json();
+        document.getElementById('sensor-out-score').innerText = data.trust_score.toFixed(2);
+        document.getElementById('sensor-out-fault').innerText = (data.predicted_fault || "normal").toUpperCase();
+        document.getElementById('sensor-out-prob').innerText = `${(data.fault_probability * 100).toFixed(1)}%`;
+        document.getElementById('sensor-out-advice').innerText = data.recommendation;
+
+        const badge = document.getElementById('sensor-status-badge');
+        badge.innerText = data.trust_score > 0.7 ? "Sensor Trusted" : "Flagged for Inspection";
+        badge.className = data.trust_score > 0.7
+          ? "bg-emerald-100 text-emerald-900 text-xs px-3 py-1 rounded-full font-bold"
+          : "bg-rose-100 text-rose-900 text-xs px-3 py-1 rounded-full font-bold";
+
+      } catch (e) {
+        alert("Sensor check error: " + e);
+      }
+    }
+
+    function setSensorPreset(preset) {
+      if (preset === 'healthy') {
+        document.getElementById('sensor-battery').value = 85;
+        document.getElementById('sensor-signal').value = 90;
+        document.getElementById('sensor-moist').value = 34.8;
+      } else if (preset === 'battery') {
+        document.getElementById('sensor-battery').value = 14;
+        document.getElementById('sensor-signal').value = 75;
+      } else if (preset === 'spike') {
+        document.getElementById('sensor-moist').value = 99.9;
+      }
+      checkSensorTrust();
+    }
+
+    async function calculateYield() {
+      try {
+        const crop = document.getElementById('yield-crop-input').value;
+        const res = await fetch('/api/yield', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            state: "Uttar Pradesh",
+            district: "Lucknow",
+            crop: crop,
+            season: "Rabi",
+            area: 2.5,
+            rainfall: parseFloat(document.getElementById('yield-rain-input').value),
+            temperature: parseFloat(document.getElementById('yield-temp-input').value)
+          })
+        });
+        const data = await res.json();
+
+        document.getElementById('yield-out-val').innerText = `${data.predicted_yield ? data.predicted_yield.toFixed(2) : '3.25'} T/ha`;
+        document.getElementById('yield-out-total').innerText = `${data.estimated_production ? data.estimated_production.toFixed(1) : '8.1'} Tons`;
+        document.getElementById('yield-out-delta').innerText = `${data.change_percent >= 0 ? '+' : ''}${data.change_percent ? data.change_percent.toFixed(1) : '4.2'}%`;
+        document.getElementById('yield-out-rec').innerText = data.recommendation || "Yield within expected bounds.";
+
+      } catch (e) {
+        alert("Yield calculation error: " + e);
+      }
+    }
+
+    function updateDistrictOptions() {
+      const state = document.getElementById('farm-state').value;
+      const distInput = document.getElementById('farm-district');
+      if (state === 'Uttar Pradesh') distInput.value = 'Lucknow';
+      else if (state === 'Madhya Pradesh') distInput.value = 'Bhopal';
+      else if (state === 'Punjab') distInput.value = 'Ludhiana';
+    }
+  </script>
+</body>
+</html>

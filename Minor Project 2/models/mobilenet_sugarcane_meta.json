@@ -1,0 +1,14 @@
+{
+  "crop": "Sugarcane",
+  "crop_key": "sugarcane",
+  "classes": [
+    "Healthy",
+    "Mosaic",
+    "RedRot",
+    "Rust",
+    "Yellow"
+  ],
+  "num_classes": 5,
+  "final_accuracy": 96.63,
+  "checkpoint_file": "mobilenet_sugarcane.pth"
+}

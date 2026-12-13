@@ -1,0 +1,12 @@
+{
+  "crop": "Millet",
+  "crop_key": "millet",
+  "classes": [
+    "Healthy",
+    "blast",
+    "rust"
+  ],
+  "num_classes": 3,
+  "final_accuracy": 99.6,
+  "checkpoint_file": "mobilenet_millet.pth"
+}

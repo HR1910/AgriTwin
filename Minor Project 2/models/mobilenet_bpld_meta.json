@@ -1,0 +1,14 @@
+{
+  "crop": "Blackgram/Pulses",
+  "crop_key": "bpld",
+  "classes": [
+    "Anthracnose 230",
+    "Healthy 220",
+    "Leaf Crinckle 150",
+    "Powdery Mildew 180",
+    "Yellow Mosaic 220"
+  ],
+  "num_classes": 5,
+  "final_accuracy": 98.71,
+  "checkpoint_file": "mobilenet_bpld.pth"
+}

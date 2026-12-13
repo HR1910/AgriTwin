@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+*.zip
+*.docx
+*.pdf
+*.pptx
+webapp/uploads/*
+!webapp/uploads/.gitkeep
+Minor Project 2/Disease agent/

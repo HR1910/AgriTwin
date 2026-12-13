@@ -1,0 +1,13 @@
+{
+  "crop": "Rice",
+  "crop_key": "rice",
+  "classes": [
+    "BrownSpot",
+    "Healthy",
+    "Hispa",
+    "LeafBlast"
+  ],
+  "num_classes": 4,
+  "final_accuracy": 69.25,
+  "checkpoint_file": "mobilenet_rice.pth"
+}

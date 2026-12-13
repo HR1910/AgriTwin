@@ -1,0 +1,24 @@
+{
+  "crop": "Wheat",
+  "crop_key": "wheat",
+  "classes": [
+    "Aphid",
+    "Black Rust",
+    "Blast",
+    "Brown Rust",
+    "Common Root Rot",
+    "Fusarium Head Blight",
+    "Healthy",
+    "Leaf Blight",
+    "Mildew",
+    "Mite",
+    "Septoria",
+    "Smut",
+    "Stem fly",
+    "Tan spot",
+    "Yellow Rust"
+  ],
+  "num_classes": 15,
+  "final_accuracy": 81.91,
+  "checkpoint_file": "mobilenet_wheat.pth"
+}
